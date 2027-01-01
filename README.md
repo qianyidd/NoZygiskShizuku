@@ -29,14 +29,13 @@
 | 模块安装与 WebUI 免重启打开 | 在 KernelSU 管理器直接安装 ZIP 后免重启可打开 WebUI；守护进程以 `UID 0`、SELinux 上下文 `u:r:system_server:s0` 运行 |
 | Binder 投递与 `attach` | 5 个真实 Shizuku 客户端均收到并完成 attach（`com.novaroot`、`com.ghostlock.app`、`bin.mt.plus`、`io.github.ccch1mneyyy.dsh_app`、`io.nozygisk.shizuku.demo`），未批准客户端保持 `allowed=false` |
 | 守护进程停止与重启 | 停止/重启正常，重启后自动重新投递 Binder |
+| 全应用列表手动开关授权（v0.1.2） | 覆盖安装 v0.1.2 后 WebUI 应用列表与手动授权可用；给真实第三方客户端 AppOps 手动授权后可正常使用 |
 
-> 注：旧版「待批准队列」授权闭环曾在 v0.1.0 验证通过；v0.1.2 已切换为「全部已安装应用列表 + 手动开关」新授权方式，新授权流程需重新真机验证。
+> 注：旧版「待批准队列」授权闭环曾在 v0.1.0 验证通过；v0.1.2 已切换为「全部已安装应用列表 + 手动开关」新授权方式，并已真机验证。
 
 ### 待真机验证（v0.1.2 验收重点）
 | 项目 | 预期结果 |
 | --- | --- |
-| **新授权方式（v0.1.2）**：WebUI 全量应用列表 | 打开 WebUI 直接看到全部已安装 App（此前扫描 312 个包），应用名显示正常或回退包名；搜索框按应用名/包名/UID 实时过滤流畅；能搜到测试 App 与 MT 管理器；默认「全部」，切换「Shizuku 客户端 / 已授权」计数准确 |
-| **新授权方式（v0.1.2）**：手动开关与预授权 | 拨开测试 App 开关后立即变为 `GRANTED`；拨关后被拒绝并销毁 UserService；给一个未运行的 Shizuku 客户端预先拨开开关，打开它直接处于已授权状态 |
 | **新授权方式（v0.1.2）**：`曾请求` 标记 | 未授权客户端调用 `requestPermission` 后，对应应用行出现 `曾请求` 标记；拨开开关后运行中客户端收到回调且标记清除 |
 | UserService 启动与 root 命令执行（含 v0.1.1 反射链修复） | 批准后连接 `RootProbeUserService`，`id` 输出 `uid=0`，`getprop ro.build.version.sdk` 输出 `31`；若子进程异常退出，`daemon.log` 立即记录 `exitCode` 并通知断开（无需干等 30 秒） |
 | 停止守护进程 / 禁用模块与 Binder 死亡感知 | 停止后无残留进程，测试 App 显示 `Binder 已死亡 (onBinderDead)` 且不崩溃 |
