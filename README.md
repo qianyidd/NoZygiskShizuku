@@ -30,6 +30,7 @@
 | Binder 投递与 `attach` | 5 个真实 Shizuku 客户端均收到并完成 attach（`com.novaroot`、`com.ghostlock.app`、`bin.mt.plus`、`io.github.ccch1mneyyy.dsh_app`、`io.nozygisk.shizuku.demo`），未批准客户端保持 `allowed=false` |
 | 守护进程停止与重启 | 停止/重启正常，重启后自动重新投递 Binder |
 | 全应用列表手动开关授权（v0.1.2） | 覆盖安装 v0.1.2 后 WebUI 应用列表与手动授权可用；给真实第三方客户端 AppOps 手动授权后可正常使用 |
+| APatch 普通设备（荣耀 9，永久 root） | WebUI 可打开，守护进程以 `UID 0`、SELinux 上下文 `u:r:magisk:s0` 运行，应用列表 267 个、Shizuku 客户端已连接并可授权使用 |
 
 > 注：旧版「待批准队列」授权闭环曾在 v0.1.0 验证通过；v0.1.2 已切换为「全部已安装应用列表 + 手动开关」新授权方式，并已真机验证。
 
