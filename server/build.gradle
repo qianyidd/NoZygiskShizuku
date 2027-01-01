@@ -1,0 +1,72 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+def sdkDir = '/opt/android-sdk'
+def buildToolsDir = "${sdkDir}/build-tools/35.0.0"
+def androidJar = "${sdkDir}/platforms/android-34/android.jar"
+def frameworkAidl = "${sdkDir}/platforms/android-34/framework.aidl"
+def aidlOutDir = file("${buildDir}/generated/aidl")
+def dexOutDir = file("${buildDir}/outputs/dex")
+
+sourceSets {
+    main {
+        java {
+            srcDir aidlOutDir
+        }
+    }
+}
+
+dependencies {
+    compileOnly files(androidJar)
+    compileOnly project(':hidden-stub')
+}
+
+tasks.register('compileAidl') {
+    def aidlSrcDir = file('src/main/aidl')
+    inputs.dir aidlSrcDir
+    outputs.dir aidlOutDir
+    doLast {
+        aidlOutDir.mkdirs()
+        fileTree(aidlSrcDir).matching { include '**/*.aidl' }.each { File f ->
+            exec {
+                commandLine "${buildToolsDir}/aidl",
+                        "-I${aidlSrcDir.absolutePath}",
+                        "-p${frameworkAidl}",
+                        "-o${aidlOutDir.absolutePath}",
+                        f.absolutePath
+            }
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'compileAidl'
+}
+
+tasks.register('buildDex', Exec) {
+    dependsOn 'jar'
+    def jarFile = tasks.named('jar').get().archiveFile.get().asFile
+    inputs.file jarFile
+    outputs.file file("${buildDir}/outputs/server.dex")
+    doFirst {
+        dexOutDir.mkdirs()
+    }
+    commandLine "${buildToolsDir}/d8",
+            '--min-api', '24',
+            '--lib', androidJar,
+            '--output', dexOutDir.absolutePath,
+            jarFile.absolutePath
+    doLast {
+        copy {
+            from new File(dexOutDir, 'classes.dex')
+            into file("${buildDir}/outputs")
+            rename 'classes.dex', 'server.dex'
+        }
+    }
+}

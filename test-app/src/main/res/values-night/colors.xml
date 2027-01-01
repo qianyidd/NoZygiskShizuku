@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact mandated dark palette (follows system night mode) -->
+    <color name="nzs_primary">#9dbf9f</color>
+    <color name="nzs_primary_hover">#b3cfb4</color>
+    <color name="nzs_primary_text">#171a16</color>
+    <color name="nzs_secondary_green">#7d9b76</color>
+    <color name="nzs_bg">#171a16</color>
+    <color name="nzs_bg_start">#171a16</color>
+    <color name="nzs_bg_mid">#191d17</color>
+    <color name="nzs_bg_end">#1d241b</color>
+    <color name="nzs_panel">#b81c201b</color>
+    <color name="nzs_text">#e9e7dc</color>
+    <color name="nzs_muted">#a5a294</color>
+    <color name="nzs_border">#24e9e7dc</color>
+    <color name="nzs_border_strong">#47e9e7dc</color>
+    <color name="nzs_danger">#d47b73</color>
+    <color name="nzs_danger_bg">#1ad47b73</color>
+    <color name="nzs_hover_green">#249dbf9f</color>
+    <color name="nzs_log_bg">#149dbf9f</color>
+    <color name="nzs_badge_ok_bg">#2e9dbf9f</color>
+    <color name="nzs_badge_off_bg">#17e9e7dc</color>
+</resources>

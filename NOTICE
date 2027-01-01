@@ -1,0 +1,47 @@
+NoZygiskShizuku
+Copyright 2027 NoZygiskShizuku Contributors
+
+This project is an UNOFFICIAL, independent MVP implementation compatible
+with the Shizuku Binder API. It is NOT affiliated with, endorsed by, or
+sponsored by RikkaApps, Shizuku, Sui, or KernelSU.
+
+This product includes software concepts, protocol definitions, and/or
+adapted components from the following open-source projects:
+
+1. RikkaApps/Shizuku (https://github.com/RikkaApps/Shizuku)
+   License: Apache License 2.0 (see LICENSE)
+   Used as architectural reference for root Binder delivery via
+   IActivityManager.getContentProviderExternal, ProcessObserver/UidObserver
+   registration, and UserService lifecycle conventions.
+
+2. RikkaApps/Shizuku-API (https://github.com/RikkaApps/Shizuku-API)
+   License: MIT License
+   Copyright (c) 2021 RikkaApps
+   Adapted wire-protocol files:
+     - server/src/main/aidl/moe/shizuku/server/IShizukuService.aidl
+     - server/src/main/aidl/moe/shizuku/server/IShizukuApplication.aidl
+     - server/src/main/aidl/moe/shizuku/server/IShizukuServiceConnection.aidl
+     - server/src/main/aidl/moe/shizuku/server/IRemoteProcess.aidl
+     - server/src/main/java/moe/shizuku/api/BinderContainer.java
+   Test client links official Maven artifacts:
+     - dev.rikka.shizuku:api:13.1.5 (MIT)
+     - dev.rikka.shizuku:provider:13.1.5 (MIT)
+
+   MIT License text for adapted Shizuku-API files:
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.

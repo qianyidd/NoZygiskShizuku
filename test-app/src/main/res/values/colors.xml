@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Exact mandated light palette -->
+    <color name="nzs_primary">#2e5c3e</color>
+    <color name="nzs_primary_hover">#24492f</color>
+    <color name="nzs_primary_text">#f7f5ee</color>
+    <color name="nzs_secondary_green">#7d9b76</color>
+    <color name="nzs_bg">#f6f3ec</color>
+    <color name="nzs_bg_start">#f8f5ee</color>
+    <color name="nzs_bg_mid">#f1f2e7</color>
+    <color name="nzs_bg_end">#e7efe0</color>
+    <color name="nzs_panel">#adfcfaf4</color>
+    <color name="nzs_text">#2c2c26</color>
+    <color name="nzs_muted">#7a7769</color>
+    <color name="nzs_border">#2e605c4a</color>
+    <color name="nzs_border_strong">#57605c4a</color>
+    <color name="nzs_danger">#a4443c</color>
+    <color name="nzs_danger_bg">#12a4443c</color>
+    <color name="nzs_hover_green">#247d9b76</color>
+    <color name="nzs_log_bg">#1c7d9b76</color>
+    <color name="nzs_badge_ok_bg">#1f2e5c3e</color>
+    <color name="nzs_badge_off_bg">#1a605c4a</color>
+</resources>

@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NoZygiskShizuku</title>
+<style>
+  :root {
+    --primary: #2e5c3e;
+    --primary-hover: #24492f;
+    --primary-text: #f7f5ee;
+    --secondary-green: #7d9b76;
+    --bg: #f6f3ec;
+    --bg-grad: linear-gradient(165deg, #f8f5ee 0%, #f1f2e7 52%, #e7efe0 100%);
+    --glow-a: rgba(125, 155, 118, .12);
+    --glow-b: rgba(46, 92, 62, .07);
+    --panel: rgba(252, 250, 244, .68);
+    --text: #2c2c26;
+    --muted: #7a7769;
+    --border: rgba(96, 92, 74, .18);
+    --border-strong: rgba(96, 92, 74, .34);
+    --danger: #a4443c;
+    --danger-bg: rgba(164, 68, 60, .07);
+    --hover-green: rgba(125, 155, 118, .14);
+    --log-bg: rgba(125, 155, 118, .11);
+    --shadow: 0 8px 24px rgba(44, 44, 38, .06);
+    --switch-track: rgba(96, 92, 74, .22);
+    --switch-thumb: #f7f5ee;
+    --badge-ok-bg: rgba(46, 92, 62, .12);
+    --badge-off-bg: rgba(96, 92, 74, .10);
+    --font-serif: Georgia, "Songti SC", "Noto Serif SC", serif;
+    --font-sans: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --primary: #9dbf9f;
+      --primary-hover: #b3cfb4;
+      --primary-text: #171a16;
+      --secondary-green: #7d9b76;
+      --bg: #171a16;
+      --bg-grad: linear-gradient(165deg, #171a16 0%, #191d17 52%, #1d241b 100%);
+      --glow-a: rgba(157, 191, 159, .08);
+      --glow-b: rgba(125, 155, 118, .05);
+      --panel: rgba(28, 32, 27, .72);
+      --text: #e9e7dc;
+      --muted: #a5a294;
+      --border: rgba(233, 231, 220, .14);
+      --border-strong: rgba(233, 231, 220, .28);
+      --danger: #d47b73;
+      --danger-bg: rgba(212, 123, 115, .10);
+      --hover-green: rgba(157, 191, 159, .14);
+      --log-bg: rgba(157, 191, 159, .08);
+      --shadow: 0 8px 24px rgba(0, 0, 0, .28);
+      --switch-track: rgba(233, 231, 220, .18);
+      --switch-thumb: #171a16;
+      --badge-ok-bg: rgba(157, 191, 159, .18);
+      --badge-off-bg: rgba(233, 231, 220, .09);
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    color: var(--text);
+    background-color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 68% 44% at 14% 6%, var(--glow-a) 0%, transparent 72%),
+      radial-gradient(ellipse 56% 42% at 88% 82%, var(--glow-b) 0%, transparent 70%),
+      var(--bg-grad);
+    background-attachment: fixed;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)) 16px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  header.page-header {
+    padding: 8px 2px 4px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    color: var(--primary);
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 700;
+    user-select: none;
+  }
+
+  h1.brand-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .subtitle {
+    margin: 4px 0 10px 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .notice {
+    display: none;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .notice.info {
+    background: var(--hover-green);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .notice.show {
+    display: block;
+  }
+
+  .panel {
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 18px 16px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    border: 1px solid var(--border-strong);
+    background: var(--badge-off-bg);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .badge.ok {
+    background: var(--badge-ok-bg);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .badge.danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kv {
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: rgba(125, 155, 118, .04);
+    min-width: 0;
+  }
+
+  .kv.full {
+    grid-column: 1 / -1;
+  }
+
+  .kv-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    letter-spacing: 0.03em;
+  }
+
+  .kv-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button.btn {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 44px;
+    padding: 0 14px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    transition: background-color 120ms ease, border-color 120ms ease;
+    flex: 1 1 auto;
+    min-width: 84px;
+  }
+
+  button.btn:hover:not(:disabled),
+  button.btn:active:not(:disabled) {
+    background: var(--hover-green);
+  }
+
+  button.btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-text);
+  }
+
+  button.btn.primary:hover:not(:disabled),
+  button.btn.primary:active:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  button.btn.danger {
+    color: var(--danger);
+    border-color: var(--border-strong);
+    background: transparent;
+  }
+
+  button.btn.danger:hover:not(:disabled),
+  button.btn.danger:active:not(:disabled) {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+  }
+
+  button.btn.small {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  button.btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .subsection-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 8px 0;
+    letter-spacing: 0.03em;
+  }
+
+  .subsection + .subsection {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .item {
+    border: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(125, 155, 118, .03);
+  }
+
+  .item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .item-info {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .item-pkg {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+
+  .item-meta {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .item-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .empty {
+    padding: 12px;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* Strictly rectangular (0px radius) toggle switch */
+  .rect-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .rect-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .rect-track {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    background: var(--switch-track);
+    border: 1px solid var(--border-strong);
+    transition: background-color 140ms ease, border-color 140ms ease;
+    flex: 0 0 auto;
+  }
+
+  .rect-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: var(--switch-thumb);
+    border: 1px solid var(--border-strong);
+    transition: transform 140ms ease;
+  }
+
+  .rect-switch input:checked + .rect-track {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .rect-switch input:checked + .rect-track .rect-thumb {
+    transform: translateX(22px);
+    border-color: var(--primary-hover);
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .tab-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 40px;
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--badge-ok-bg);
+    font-weight: 600;
+  }
+
+  .log-box {
+    margin: 0;
+    padding: 12px;
+    background: var(--log-bg);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text);
+    max-height: 320px;
+    overflow: auto;
+    white-space: pre;
+  }
+
+  .log-box.wrap {
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  footer.page-footer {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 2px 2px 8px 2px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="page-header">
+    <div class="brand-row">
+      <span class="brand-mark" aria-hidden="true">*</span>
+      <h1 class="brand-title">NoZygiskShizuku</h1>
+    </div>
+    <p class="subtitle">非官方 Shizuku API 兼容守护进程 · 无 Zygisk · 无注入 · 离线控制台</p>
+  </header>
+
+  <div id="envNotice" class="notice" role="status"></div>
+
+  <!-- 1. Daemon Status -->
+  <section class="panel" aria-label="守护进程状态">
+    <div class="panel-head">
+      <h2 class="panel-title">守护进程状态</h2>
+      <span id="statusBadge" class="badge">检测中</span>
+    </div>
+
+    <div class="status-grid">
+      <div class="kv">
+        <div class="kv-label">PID</div>
+        <div class="kv-val" id="stPid">--</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">UID</div>
+        <div class="kv-val" id="stUid">--</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">模块版本 / 协议 API</div>
+        <div class="kv-val" id="stVer">--</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">已连接客户端 / UserService</div>
+        <div class="kv-val" id="stCounts">--</div>
+      </div>
+      <div class="kv full">
+        <div class="kv-label">SELinux 上下文</div>
+        <div class="kv-val" id="stCtx">--</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnStart">启动</button>
+      <button type="button" class="btn" id="btnRestart">重启</button>
+      <button type="button" class="btn danger" id="btnStop">停止</button>
+      <button type="button" class="btn" id="btnResend">重推 Binder</button>
+      <button type="button" class="btn" id="btnRefresh">刷新</button>
+    </div>
+  </section>
+
+  <!-- 2. Authorization Panel -->
+  <section class="panel" aria-label="授权管理">
+    <div class="panel-head">
+      <h2 class="panel-title">请求批准与授权名单</h2>
+      <span id="authSummary" class="badge">默认拒绝</span>
+    </div>
+
+    <div class="subsection">
+      <p class="subsection-label">待批准请求（客户端主动 requestPermission 后出现）</p>
+      <div id="pendingList" class="item-list">
+        <div class="empty">暂无待批准请求</div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <p class="subsection-label">已记录应用（开关切换授权，保存至 config/grants.conf）</p>
+      <div id="grantList" class="item-list">
+        <div class="empty">暂无授权记录</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Logs Panel -->
+  <section class="panel" aria-label="最近日志">
+    <div class="panel-head">
+      <h2 class="panel-title">最近日志</h2>
+      <span id="logSourceBadge" class="badge">daemon.log</span>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" class="tab-btn active" id="tabDaemon">daemon.log</button>
+      <button type="button" class="tab-btn" id="tabUserService">userservice.log</button>
+      <button type="button" class="btn small" id="btnWrap">换行: 关</button>
+      <button type="button" class="btn small" id="btnRefreshLogs">刷新日志</button>
+      <button type="button" class="btn small danger" id="btnClearLogs">清空日志</button>
+    </div>
+
+    <pre id="logOutput" class="log-box">正在等待 KernelSU Shell 接口响应...</pre>
+  </section>
+
+  <footer class="page-footer">
+    <span>模块路径: /data/adb/modules/no_zygisk_shizuku</span>
+    <span>无网络请求 · 离线运行</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MOD_CTRL = "/data/adb/modules/no_zygisk_shizuku/control.sh";
+  var activeLogTab = "daemon";
+  var logWrap = false;
+  var cbSeq = 0;
+  var busy = false;
+  var timerId = null;
+
+  var el = {
+    envNotice: document.getElementById("envNotice"),
+    statusBadge: document.getElementById("statusBadge"),
+    stPid: document.getElementById("stPid"),
+    stUid: document.getElementById("stUid"),
+    stVer: document.getElementById("stVer"),
+    stCounts: document.getElementById("stCounts"),
+    stCtx: document.getElementById("stCtx"),
+    authSummary: document.getElementById("authSummary"),
+    pendingList: document.getElementById("pendingList"),
+    grantList: document.getElementById("grantList"),
+    logSourceBadge: document.getElementById("logSourceBadge"),
+    logOutput: document.getElementById("logOutput"),
+    btnStart: document.getElementById("btnStart"),
+    btnRestart: document.getElementById("btnRestart"),
+    btnStop: document.getElementById("btnStop"),
+    btnResend: document.getElementById("btnResend"),
+    btnRefresh: document.getElementById("btnRefresh"),
+    tabDaemon: document.getElementById("tabDaemon"),
+    tabUserService: document.getElementById("tabUserService"),
+    btnWrap: document.getElementById("btnWrap"),
+    btnRefreshLogs: document.getElementById("btnRefreshLogs"),
+    btnClearLogs: document.getElementById("btnClearLogs")
+  };
+
+  function showNotice(msg, isInfo) {
+    if (!msg) {
+      el.envNotice.className = "notice";
+      el.envNotice.textContent = "";
+      return;
+    }
+    el.envNotice.className = isInfo ? "notice info show" : "notice show";
+    el.envNotice.textContent = msg;
+  }
+
+  function hasKsu() {
+    return typeof window.ksu !== "undefined" && window.ksu && typeof window.ksu.exec === "function";
+  }
+
+  function ksuExec(cmd) {
+    return new Promise(function (resolve, reject) {
+      if (!hasKsu()) {
+        reject(new Error("未检测到 window.ksu 接口，请在 KernelSU 管理器内打开本 WebUI。"));
+        return;
+      }
+      var cbName = "__nzs_cb_" + Date.now() + "_" + (++cbSeq);
+      var settled = false;
+      var timeout = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        delete window[cbName];
+        reject(new Error("命令执行超时"));
+      }, 15000);
+
+      window[cbName] = function (errno, stdout, stderr) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        delete window[cbName];
+        resolve({
+          errno: typeof errno === "number" ? errno : 0,
+          stdout: typeof stdout === "string" ? stdout : "",
+          stderr: typeof stderr === "string" ? stderr : ""
+        });
+      };
+
+      try {
+        window.ksu.exec(cmd, "{}", cbName);
+      } catch (e) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          delete window[cbName];
+          reject(e);
+        }
+      }
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isValidUid(u) {
+    return /^[0-9]+$/.test(String(u));
+  }
+
+  function isValidPkg(p) {
+    return /^[a-zA-Z0-9._]+$/.test(String(p));
+  }
+
+  function formatTime(ms) {
+    var n = Number(ms);
+    if (!n || n <= 0) return "--";
+    var d = new Date(n);
+    var pad = function (x) { return x < 10 ? "0" + x : String(x); };
+    return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+
+  function setBusy(flag) {
+    busy = flag;
+    var btns = [el.btnStart, el.btnRestart, el.btnStop, el.btnResend, el.btnClearLogs];
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].disabled = flag;
+    }
+  }
+
+  function renderState(state) {
+    var running = Boolean(state && state.running);
+    if (state && state.moduleBlocked) {
+      el.statusBadge.className = "badge danger";
+      el.statusBadge.textContent = "模块已禁用/待卸载";
+    } else if (running) {
+      el.statusBadge.className = "badge ok";
+      el.statusBadge.textContent = "运行中";
+    } else {
+      el.statusBadge.className = "badge";
+      el.statusBadge.textContent = "已停止";
+    }
+
+    el.stPid.textContent = running ? String(state.pid || "--") : "--";
+    el.stUid.textContent = (state && typeof state.uid === "number") ? String(state.uid) : "--";
+    var verStr = (state && state.versionName ? state.versionName : "v0.1.1-mvp") +
+      " / v" + (state && state.apiVersion ? state.apiVersion : 13) +
+      "." + (state && typeof state.patchVersion === "number" ? state.patchVersion : 6);
+    el.stVer.textContent = verStr;
+
+    var clients = (state && Array.isArray(state.attachedClients)) ? state.attachedClients : [];
+    var us = (state && Array.isArray(state.activeUserServices)) ? state.activeUserServices : [];
+    el.stCounts.textContent = clients.length + " / " + us.length;
+    el.stCtx.textContent = (state && state.secontext) ? state.secontext : "--";
+
+    var pending = (state && Array.isArray(state.pendingRequests)) ? state.pendingRequests : [];
+    var grants = (state && Array.isArray(state.grants)) ? state.grants : [];
+    el.authSummary.textContent = "待审 " + pending.length + " · 记录 " + grants.length;
+    el.authSummary.className = pending.length > 0 ? "badge ok" : "badge";
+
+    renderPending(pending);
+    renderGrants(grants);
+  }
+
+  function renderPending(list) {
+    if (!list.length) {
+      el.pendingList.innerHTML = '<div class="empty">暂无待批准请求</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var uid = escapeHtml(r.uid);
+      var pkg = escapeHtml(r.packageName);
+      var meta = "uid=" + uid + " · pid=" + escapeHtml(r.pid) +
+        " · code=" + escapeHtml(r.requestCode) + " · " + formatTime(r.requestedAt);
+      if (Array.isArray(r.packages) && r.packages.length > 1) {
+        meta += " · 同UID包: " + escapeHtml(r.packages.join(", "));
+      }
+      html += '<div class="item">' +
+        '<div class="item-top">' +
+          '<div class="item-info">' +
+            '<div class="item-pkg">' + pkg + '</div>' +
+            '<div class="item-meta">' + meta + '</div>' +
+          '</div>' +
+          '<span class="badge">待批准</span>' +
+        '</div>' +
+        '<div class="item-controls">' +
+          '<button type="button" class="btn primary small" data-action="approve" data-uid="' + uid + '" data-pkg="' + pkg + '">批准</button>' +
+          '<button type="button" class="btn danger small" data-action="deny" data-uid="' + uid + '" data-pkg="' + pkg + '">拒绝</button>' +
+        '</div>' +
+      '</div>';
+    }
+    el.pendingList.innerHTML = html;
+  }
+
+  function renderGrants(list) {
+    if (!list.length) {
+      el.grantList.innerHTML = '<div class="empty">暂无授权记录（默认拒绝所有未授权应用）</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      var uid = escapeHtml(g.uid);
+      var pkg = escapeHtml(g.packageName);
+      var allowed = g.status === "allow";
+      var badgeCls = allowed ? "badge ok" : "badge danger";
+      var badgeTxt = allowed ? "已授权" : "已拒绝";
+      html += '<div class="item">' +
+        '<div class="item-top">' +
+          '<div class="item-info">' +
+            '<div class="item-pkg">' + pkg + '</div>' +
+            '<div class="item-meta">uid=' + uid + ' · 更新: ' + formatTime(g.updatedAt) + '</div>' +
+          '</div>' +
+          '<span class="' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>' +
+        '<div class="item-controls" style="justify-content:space-between;">' +
+          '<label class="rect-switch">' +
+            '<input type="checkbox" data-toggle-uid="' + uid + '" data-toggle-pkg="' + pkg + '"' + (allowed ? ' checked' : '') + '>' +
+            '<span class="rect-track"><span class="rect-thumb"></span></span>' +
+            '<span style="font-size:12px;color:var(--muted);">' + (allowed ? '允许访问' : '已拦截') + '</span>' +
+          '</label>' +
+          '<button type="button" class="btn danger small" data-action="remove-grant" data-uid="' + uid + '" data-pkg="' + pkg + '">移除</button>' +
+        '</div>' +
+      '</div>';
+    }
+    el.grantList.innerHTML = html;
+  }
+
+  function refreshStatus() {
+    if (!hasKsu()) {
+      el.statusBadge.className = "badge danger";
+      el.statusBadge.textContent = "无 KSU 环境";
+      el.logOutput.textContent = "当前页面未在 KernelSU WebUI 容器内运行（window.ksu 不存在）。\n静态排版预览正常，真机请在 KernelSU 管理器模块页打开 WebUI。";
+      showNotice("提示：未检测到 window.ksu 接口，当前为静态预览模式；控制按钮需在 KernelSU 管理器 WebUI 内使用。", true);
+      return Promise.resolve();
+    }
+    return ksuExec("sh " + MOD_CTRL + " status-json").then(function (res) {
+      if (res.errno !== 0 && !res.stdout) {
+        showNotice("读取状态失败: " + (res.stderr || ("exit " + res.errno)), false);
+        return;
+      }
+      try {
+        var parsed = JSON.parse(res.stdout.trim());
+        showNotice("", true);
+        renderState(parsed);
+      } catch (e) {
+        showNotice("状态 JSON 解析失败: " + e.message, false);
+      }
+    }).catch(function (err) {
+      showNotice("状态查询异常: " + err.message, false);
+    });
+  }
+
+  function refreshLogs() {
+    if (!hasKsu()) return Promise.resolve();
+    var sub = activeLogTab === "userservice" ? "uslogs" : "logs";
+    return ksuExec("sh " + MOD_CTRL + " " + sub + " 120").then(function (res) {
+      var out = res.stdout || res.stderr || "(暂无日志输出)";
+      el.logOutput.textContent = out;
+      el.logOutput.scrollTop = el.logOutput.scrollHeight;
+    }).catch(function (err) {
+      el.logOutput.textContent = "读取日志失败: " + err.message;
+    });
+  }
+
+  function runControl(args, label) {
+    if (busy) return;
+    if (!hasKsu()) {
+      showNotice("当前非 KernelSU WebUI 环境，无法执行：" + label, false);
+      return;
+    }
+    setBusy(true);
+    showNotice("正在执行：" + label + "...", true);
+    ksuExec("sh " + MOD_CTRL + " " + args).then(function (res) {
+      var msg = (res.stdout || res.stderr || "").trim();
+      if (res.errno === 0) {
+        showNotice(label + " 完成" + (msg ? "：" + msg : ""), true);
+      } else {
+        showNotice(label + " 失败 (exit " + res.errno + ")" + (msg ? "：" + msg : ""), false);
+      }
+    }).catch(function (err) {
+      showNotice(label + " 异常：" + err.message, false);
+    }).then(function () {
+      setBusy(false);
+      refreshStatus();
+      refreshLogs();
+    });
+  }
+
+  el.btnStart.addEventListener("click", function () { runControl("start", "启动守护进程"); });
+  el.btnRestart.addEventListener("click", function () { runControl("restart", "重启守护进程"); });
+  el.btnStop.addEventListener("click", function () { runControl("stop", "停止守护进程"); });
+  el.btnResend.addEventListener("click", function () { runControl("resend", "重推 Binder"); });
+  el.btnRefresh.addEventListener("click", function () { refreshStatus(); refreshLogs(); });
+
+  el.tabDaemon.addEventListener("click", function () {
+    activeLogTab = "daemon";
+    el.tabDaemon.className = "tab-btn active";
+    el.tabUserService.className = "tab-btn";
+    el.logSourceBadge.textContent = "daemon.log";
+    refreshLogs();
+  });
+
+  el.tabUserService.addEventListener("click", function () {
+    activeLogTab = "userservice";
+    el.tabDaemon.className = "tab-btn";
+    el.tabUserService.className = "tab-btn active";
+    el.logSourceBadge.textContent = "userservice.log";
+    refreshLogs();
+  });
+
+  el.btnWrap.addEventListener("click", function () {
+    logWrap = !logWrap;
+    el.logOutput.className = logWrap ? "log-box wrap" : "log-box";
+    el.btnWrap.textContent = logWrap ? "换行: 开" : "换行: 关";
+  });
+
+  el.btnRefreshLogs.addEventListener("click", function () { refreshLogs(); });
+  el.btnClearLogs.addEventListener("click", function () { runControl("clear-logs", "清空日志"); });
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!target || !target.getAttribute) return;
+    var action = target.getAttribute("data-action");
+    if (!action) return;
+    var uid = target.getAttribute("data-uid");
+    var pkg = target.getAttribute("data-pkg");
+    if (!isValidUid(uid) || !isValidPkg(pkg)) {
+      showNotice("非法 uid 或包名参数", false);
+      return;
+    }
+    if (action === "approve" || action === "deny" || action === "remove-grant") {
+      runControl(action + " " + uid + " " + pkg, action + " " + pkg);
+    }
+  });
+
+  document.addEventListener("change", function (ev) {
+    var target = ev.target;
+    if (!target || !target.getAttribute) return;
+    var uid = target.getAttribute("data-toggle-uid");
+    var pkg = target.getAttribute("data-toggle-pkg");
+    if (!uid || !pkg) return;
+    if (!isValidUid(uid) || !isValidPkg(pkg)) {
+      showNotice("非法 uid 或包名参数", false);
+      return;
+    }
+    var cmd = target.checked ? "approve" : "revoke";
+    runControl(cmd + " " + uid + " " + pkg, (target.checked ? "授权 " : "撤销 ") + pkg);
+  });
+
+  function boot() {
+    refreshStatus();
+    refreshLogs();
+    if (hasKsu() && !timerId) {
+      timerId = setInterval(function () {
+        if (!busy) {
+          refreshStatus();
+        }
+      }, 4000);
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
