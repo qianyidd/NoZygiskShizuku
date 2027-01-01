@@ -1,0 +1,5 @@
+schemaVersion: 1
+id: no_zygisk_shizuku
+name: NoZygiskShizuku
+summary: 不需要 Zygisk 的 Shizuku API 兼容守护进程，KernelSU 模块 WebUI 手动授权 (Shizuku-API compatible root daemon without Zygisk)
+description: README.md
