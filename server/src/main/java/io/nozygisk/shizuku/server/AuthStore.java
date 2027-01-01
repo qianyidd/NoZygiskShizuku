@@ -217,6 +217,13 @@ public final class AuthStore {
         return Boolean.FALSE.equals(getDecision(uid, verifiedPackages));
     }
 
+    public boolean isAllowedForApp(int uid, String packageName) {
+        synchronized (lock) {
+            GrantEntry entry = grants.get(key(uid, packageName));
+            return entry != null && entry.allowed;
+        }
+    }
+
     public List<GrantEntry> listGrants() {
         synchronized (lock) {
             return Collections.unmodifiableList(new ArrayList<>(grants.values()));
@@ -264,8 +271,14 @@ public final class AuthStore {
             root.put("updatedAt", System.currentTimeMillis());
             root.put("attachedClients", new JSONArray());
             root.put("pendingRequests", new JSONArray());
+            root.put("requestedApps", new JSONArray());
             root.put("activeUserServices", new JSONArray());
             root.put("grants", buildGrantsJson());
+            JSONObject summary = new JSONObject();
+            summary.put("total", 0);
+            summary.put("shizukuCount", 0);
+            summary.put("appsUpdatedAt", 0L);
+            root.put("appsSummary", summary);
             writeStateJson(root);
             writePendingJson(Collections.emptyList());
         } catch (JSONException ignored) {

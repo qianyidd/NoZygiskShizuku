@@ -119,13 +119,35 @@ public final class Main {
             }
         }, "DaemonShutdownHook"));
 
+        AppListManager appListManager = new AppListManager(modDir, log);
+        service.setAppListManager(appListManager);
+
         BinderDelivery delivery = new BinderDelivery(service, log, service::hasAliveClient);
         delivery.registerObservers();
         mainHandler.post(delivery::sendBinderToAllClients);
+        mainHandler.post(() -> {
+            try {
+                Context sysCtx = SystemContextHelper.obtainSystemContext(log);
+                if (sysCtx != null) {
+                    appListManager.setPackageManager(sysCtx.getPackageManager());
+                    log.i("AppListManager initialized PackageManager for app labels.");
+                }
+            } catch (Throwable tr) {
+                log.w("AppListManager could not obtain system Context (labels will fall back to package names): %s",
+                        tr.toString());
+            }
+            appListManager.refreshAsync("startup", service);
+        });
 
         File resendTrigger = new File(runtimeDir, "resend.trigger");
+        File refreshAppsTrigger = new File(runtimeDir, "refresh_apps.trigger");
+        File packagesListFile = new File("/data/system/packages.list");
         Thread monitor = new Thread(() -> {
             long lastHeartbeat = System.currentTimeMillis();
+            long lastPkgCheck = System.currentTimeMillis();
+            long lastPkgScanFallback = System.currentTimeMillis();
+            long lastPkgMod = packagesListFile.canRead() ? packagesListFile.lastModified() : -1L;
+            long lastPkgLen = packagesListFile.canRead() ? packagesListFile.length() : -1L;
             while (!shuttingDown.get()) {
                 try {
                     Thread.sleep(MONITOR_INTERVAL_MS);
@@ -143,7 +165,30 @@ public final class Main {
                     log.i("resend.trigger detected; re-broadcasting Binder to Shizuku clients.");
                     delivery.sendBinderToAllClients();
                 }
+                if (refreshAppsTrigger.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    refreshAppsTrigger.delete();
+                    log.i("refresh_apps.trigger detected; rescanning installed apps.");
+                    appListManager.refreshAsync("manual_trigger", service);
+                    lastPkgScanFallback = System.currentTimeMillis();
+                }
                 long now = System.currentTimeMillis();
+                if ((now - lastPkgCheck) >= 2_000L) {
+                    lastPkgCheck = now;
+                    if (packagesListFile.canRead()) {
+                        long mod = packagesListFile.lastModified();
+                        long len = packagesListFile.length();
+                        if (lastPkgMod != -1L && (mod != lastPkgMod || len != lastPkgLen)) {
+                            log.i("Detected package change via /data/system/packages.list; rescanning apps.");
+                            appListManager.refreshAsync("packages_changed", service);
+                        }
+                        lastPkgMod = mod;
+                        lastPkgLen = len;
+                    } else if ((now - lastPkgScanFallback) >= 60_000L) {
+                        lastPkgScanFallback = now;
+                        appListManager.refreshAsync("periodic_fallback", service);
+                    }
+                }
                 boolean needHeartbeat = (now - lastHeartbeat) >= HEARTBEAT_MS;
                 service.syncAuthChanges(needHeartbeat);
                 if (needHeartbeat) {

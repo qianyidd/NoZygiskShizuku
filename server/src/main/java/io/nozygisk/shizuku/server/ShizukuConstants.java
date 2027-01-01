@@ -8,7 +8,7 @@ public final class ShizukuConstants {
 
     public static final int SERVER_VERSION = 13;
     public static final int SERVER_PATCH_VERSION = 6;
-    public static final String DAEMON_VERSION_NAME = "v0.1.1-mvp";
+    public static final String DAEMON_VERSION_NAME = "v0.1.2-mvp";
     public static final String DAEMON_PROCESS_NAME = "no_zygisk_shizuku_server";
     public static final String DEFAULT_MOD_DIR = "/data/adb/modules/no_zygisk_shizuku";
 

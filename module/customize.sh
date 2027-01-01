@@ -3,7 +3,7 @@ MODID=no_zygisk_shizuku
 OLD_MODDIR="/data/adb/modules/$MODID"
 
 ui_print "========================================"
-ui_print "  NoZygiskShizuku v0.1.1-mvp (非官方实现)"
+ui_print "  NoZygiskShizuku v0.1.2-mvp (非官方实现)"
 ui_print "  无 Zygisk / 无注入 / 无网络 / 默认拒绝授权"
 ui_print "========================================"
 ui_print "- 提示: 临时 Root 设备请勿盲目重启手机!"

@@ -84,6 +84,8 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
     private final Object clientsLock = new Object();
     private final List<ClientRecord> clients = new ArrayList<>();
     private final Map<String, AuthStore.PendingRequest> pendingRequests = new LinkedHashMap<>();
+    private final Map<String, Long> lastRequestedAtByApp = new LinkedHashMap<>();
+    private volatile AppListManager appListManager;
 
     public NoZygiskShizukuService(
             File modDir,
@@ -103,6 +105,32 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
         this.shutdownCallback = shutdownCallback;
         this.userServiceManager = new UserServiceManager(modDir, mainHandler, log, this::writeStateSnapshot);
         writeStateSnapshot();
+    }
+
+    public void setAppListManager(AppListManager appListManager) {
+        this.appListManager = appListManager;
+    }
+
+    public boolean isPackageAllowed(int uid, String pkg) {
+        return authStore.isAllowedForApp(uid, pkg);
+    }
+
+    public long getRequestedAt(int uid, String pkg) {
+        synchronized (clientsLock) {
+            Long ts = lastRequestedAtByApp.get(uid + ":" + pkg);
+            return ts == null ? 0L : ts;
+        }
+    }
+
+    public boolean isPackageAttached(int uid, String pkg) {
+        synchronized (clientsLock) {
+            for (ClientRecord r : clients) {
+                if (r.uid == uid && pkg.equals(r.packageName) && r.app.asBinder().pingBinder()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public boolean hasAliveClient(int uid) {
@@ -144,6 +172,12 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
         List<Integer> toNotifyDeniedCodes = new ArrayList<>();
 
         synchronized (clientsLock) {
+            for (AuthStore.GrantEntry g : authStore.listGrants()) {
+                if (g.allowed) {
+                    lastRequestedAtByApp.remove(g.uid + ":" + g.packageName);
+                }
+            }
+
             for (ClientRecord c : clients) {
                 boolean prev = c.allowed;
                 boolean now = authStore.isAllowed(c.uid, c.verifiedPackages);
@@ -153,6 +187,7 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
                     revokedPackages.add(c.packageName);
                 } else if (!prev && now) {
                     log.i("Permission GRANTED for %s (uid=%d, pid=%d)", c.packageName, c.uid, c.pid);
+                    lastRequestedAtByApp.remove(c.uid + ":" + c.packageName);
                 }
             }
 
@@ -162,6 +197,12 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
                 AuthStore.GrantEntry entry = authStore.getEntry(req.uid, req.packages);
                 if (entry != null && (entry.allowed || entry.updatedAtMs >= req.requestedAtMs)) {
                     it.remove();
+                    if (entry.allowed) {
+                        lastRequestedAtByApp.remove(req.uid + ":" + req.packageName);
+                        for (String p : req.packages) {
+                            lastRequestedAtByApp.remove(req.uid + ":" + p);
+                        }
+                    }
                     for (ClientRecord c : clients) {
                         if (c.uid == req.uid && c.pid == req.pid) {
                             c.allowed = entry.allowed;
@@ -187,15 +228,21 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
         for (int i = 0; i < toNotifyDenied.size(); i++) {
             toNotifyDenied.get(i).dispatchPermissionResult(toNotifyDeniedCodes.get(i), false, log);
         }
+        AppListManager alm = this.appListManager;
+        if (alm != null) {
+            alm.rewriteAppsJsonFromCache(this);
+        }
         writeStateSnapshot();
     }
 
     public void writeStateSnapshot() {
         List<ClientRecord> clientsCopy;
         List<AuthStore.PendingRequest> pendingCopy;
+        Map<String, Long> requestedCopy;
         synchronized (clientsLock) {
             clientsCopy = new ArrayList<>(clients);
             pendingCopy = new ArrayList<>(pendingRequests.values());
+            requestedCopy = new LinkedHashMap<>(lastRequestedAtByApp);
         }
 
         authStore.writePendingJson(pendingCopy);
@@ -226,7 +273,9 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
             root.put("attachedClients", cliArr);
 
             JSONArray pendArr = new JSONArray();
+            Map<String, Boolean> pendingKeySet = new LinkedHashMap<>();
             for (AuthStore.PendingRequest p : pendingCopy) {
+                pendingKeySet.put(p.uid + ":" + p.packageName, Boolean.TRUE);
                 JSONObject o = new JSONObject();
                 o.put("uid", p.uid);
                 o.put("pid", p.pid);
@@ -242,12 +291,49 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
             }
             root.put("pendingRequests", pendArr);
 
+            JSONArray reqArr = new JSONArray();
+            for (Map.Entry<String, Long> e : requestedCopy.entrySet()) {
+                String k = e.getKey();
+                int idx = k.indexOf(':');
+                if (idx <= 0 || idx >= k.length() - 1) {
+                    continue;
+                }
+                int rUid;
+                try {
+                    rUid = Integer.parseInt(k.substring(0, idx));
+                } catch (NumberFormatException ignored) {
+                    continue;
+                }
+                String rPkg = k.substring(idx + 1);
+                JSONObject o = new JSONObject();
+                o.put("uid", rUid);
+                o.put("packageName", rPkg);
+                o.put("requestedAt", e.getValue());
+                o.put("pending", pendingKeySet.containsKey(k));
+                reqArr.put(o);
+            }
+            root.put("requestedApps", reqArr);
+
             JSONArray usArr = new JSONArray();
             for (String k : userServiceManager.listActiveKeys()) {
                 usArr.put(k);
             }
             root.put("activeUserServices", usArr);
             root.put("grants", authStore.buildGrantsJson());
+
+            JSONObject summaryObj = new JSONObject();
+            AppListManager alm = this.appListManager;
+            if (alm != null) {
+                AppListManager.Summary sum = alm.getSummary();
+                summaryObj.put("total", sum.total);
+                summaryObj.put("shizukuCount", sum.shizukuCount);
+                summaryObj.put("appsUpdatedAt", sum.appsUpdatedAt);
+            } else {
+                summaryObj.put("total", 0);
+                summaryObj.put("shizukuCount", 0);
+                summaryObj.put("appsUpdatedAt", 0L);
+            }
+            root.put("appsSummary", summaryObj);
 
             authStore.writeStateJson(root);
         } catch (JSONException ignored) {
@@ -422,19 +508,34 @@ public final class NoZygiskShizukuService extends IShizukuService.Stub {
         syncAuthChanges(false);
         if (authStore.isAllowed(callingUid, verified)) {
             rec.allowed = true;
+            synchronized (clientsLock) {
+                lastRequestedAtByApp.remove(callingUid + ":" + rec.packageName);
+            }
             log.i("requestPermission(%d) auto-replied ALLOWED for already-approved %s (uid=%d)",
                     requestCode, rec.packageName, callingUid);
             rec.dispatchPermissionResult(requestCode, true, log);
+            AppListManager alm = this.appListManager;
+            if (alm != null) {
+                alm.rewriteAppsJsonFromCache(this);
+            }
+            writeStateSnapshot();
             return;
         }
 
+        long now = System.currentTimeMillis();
         String pKey = callingUid + ":" + callingPid;
+        String appKey = callingUid + ":" + rec.packageName;
         synchronized (clientsLock) {
+            lastRequestedAtByApp.put(appKey, now);
             pendingRequests.put(pKey, new AuthStore.PendingRequest(
-                    callingUid, callingPid, rec.packageName, verified, requestCode, System.currentTimeMillis()));
+                    callingUid, callingPid, rec.packageName, verified, requestCode, now));
         }
-        log.i("Permission request queued (awaiting WebUI approval): %s (uid=%d, pid=%d, requestCode=%d)",
+        log.i("Permission request recorded (awaiting manual toggle in WebUI): %s (uid=%d, pid=%d, requestCode=%d)",
                 rec.packageName, callingUid, callingPid, requestCode);
+        AppListManager alm = this.appListManager;
+        if (alm != null) {
+            alm.rewriteAppsJsonFromCache(this);
+        }
         writeStateSnapshot();
     }
 

@@ -18,9 +18,11 @@ USLOGFILE="$RUNTIMEDIR/userservice.log"
 SUPLOGFILE="$RUNTIMEDIR/supervisor.log"
 STATEFILE="$RUNTIMEDIR/state.json"
 PENDINGFILE="$RUNTIMEDIR/pending.json"
+APPSFILE="$RUNTIMEDIR/apps.json"
 GRANTSFILE="$CONFIGDIR/grants.conf"
 STOPFLAG="$RUNTIMEDIR/manual.stop"
 RESENDFLAG="$RUNTIMEDIR/resend.trigger"
+REFRESHAPPSFLAG="$RUNTIMEDIR/refresh_apps.trigger"
 CRASHFILE="$RUNTIMEDIR/crash.state"
 
 PROC_NAME="no_zygisk_shizuku_server"
@@ -42,8 +44,16 @@ EOF
 }
 
 now_ms() {
-  s=$(date +%s 2>/dev/null || echo 0)
-  echo "${s}000"
+  ms=$(date +%s%3N 2>/dev/null || echo "")
+  case "$ms" in
+    ''|*[!0-9]*)
+      s=$(date +%s 2>/dev/null || echo 0)
+      echo $((s * 1000 + 999))
+      ;;
+    *)
+      echo "$ms"
+      ;;
+  esac
 }
 
 ts_now() {
@@ -113,7 +123,7 @@ prop_val() {
 
 build_fallback_json() {
   ver=$(prop_val version)
-  [ -z "$ver" ] && ver="v0.1.1-mvp"
+  [ -z "$ver" ] && ver="v0.1.2-mvp"
   sectx=$(cat /proc/self/attr/current 2>/dev/null | tr -d '\0\r\n' || echo "unknown")
   uid=$(id -u 2>/dev/null || echo "-1")
   blocked="false"
@@ -150,7 +160,7 @@ build_fallback_json() {
   fi
   grants_json="${grants_json}]"
 
-  printf '{"running":false,"pid":0,"uid":%s,"secontext":"%s","apiVersion":13,"patchVersion":6,"versionName":"%s","moduleDir":"%s","moduleBlocked":%s,"startedAt":0,"updatedAt":%s,"attachedClients":[],"pendingRequests":[],"activeUserServices":[],"grants":%s}\n' \
+  printf '{"running":false,"pid":0,"uid":%s,"secontext":"%s","apiVersion":13,"patchVersion":6,"versionName":"%s","moduleDir":"%s","moduleBlocked":%s,"startedAt":0,"updatedAt":%s,"attachedClients":[],"pendingRequests":[],"requestedApps":[],"activeUserServices":[],"grants":%s,"appsSummary":{"total":0,"shizukuCount":0,"appsUpdatedAt":0}}\n' \
     "$uid" "$(json_escape "$sectx")" "$(json_escape "$ver")" "$(json_escape "$MODDIR")" "$blocked" "$(now_ms)" "$grants_json"
 }
 
@@ -476,6 +486,53 @@ do_supervise() {
   rm -f "$SUPPIDFILE"
 }
 
+apps_json_stamp() {
+  if [ -s "$APPSFILE" ]; then
+    head -c 256 "$APPSFILE" 2>/dev/null | sed -n 's/.*"updatedAt":\([0-9][0-9]*\).*/\1/p' | head -n 1
+  else
+    echo ""
+  fi
+}
+
+do_apps_json() {
+  ensure_dirs
+  if [ -s "$APPSFILE" ]; then
+    cat "$APPSFILE"
+    return 0
+  fi
+  printf '{"updatedAt":0,"total":0,"shizukuCount":0,"apps":[]}\n'
+  return 0
+}
+
+do_refresh_apps() {
+  ensure_dirs
+  if ! get_pid >/dev/null 2>&1; then
+    echo "Daemon is not running; cannot rescan installed apps." >&2
+    return 1
+  fi
+  old_stamp=$(apps_json_stamp)
+  touch "$REFRESHAPPSFLAG"
+  log_msg "Requested app list rescan via refresh_apps.trigger"
+
+  waited=0
+  while [ "$waited" -lt 10 ]; do
+    sleep 0.5 2>/dev/null || sleep 1
+    new_stamp=$(apps_json_stamp)
+    if [ -n "$new_stamp" ] && [ "$new_stamp" != "$old_stamp" ] && [ "$new_stamp" != "0" ]; then
+      cat "$APPSFILE"
+      return 0
+    fi
+    waited=$((waited + 1))
+  done
+
+  if [ -s "$APPSFILE" ]; then
+    cat "$APPSFILE"
+    return 0
+  fi
+  printf '{"updatedAt":0,"total":0,"shizukuCount":0,"apps":[]}\n'
+  return 0
+}
+
 cmd="${1:-status}"
 case "$cmd" in
   start) do_start ;;
@@ -487,6 +544,8 @@ case "$cmd" in
     ;;
   status) do_status ;;
   status-json) do_status_json ;;
+  apps-json) do_apps_json ;;
+  refresh-apps) do_refresh_apps ;;
   logs) do_logs "$LOGFILE" "${2:-80}" ;;
   uslogs) do_logs "$USLOGFILE" "${2:-80}" ;;
   clear-logs) do_clear_logs ;;
@@ -505,7 +564,7 @@ case "$cmd" in
   resend) do_resend ;;
   supervise) do_supervise ;;
   *)
-    echo "Usage: $0 {start|stop|restart|status|status-json|logs [n]|uslogs [n]|clear-logs|approve <uid> <pkg>|deny <uid> <pkg>|revoke <uid> <pkg>|remove-grant <uid> <pkg>|resend}" >&2
+    echo "Usage: $0 {start|stop|restart|status|status-json|apps-json|refresh-apps|logs [n]|uslogs [n]|clear-logs|approve <uid> <pkg>|deny <uid> <pkg>|revoke <uid> <pkg>|remove-grant <uid> <pkg>|resend}" >&2
     exit 2
     ;;
 esac

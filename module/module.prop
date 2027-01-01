@@ -1,6 +1,6 @@
 id=no_zygisk_shizuku
 name=NoZygiskShizuku (MVP)
-version=v0.1.1-mvp
-versionCode=101
+version=v0.1.2-mvp
+versionCode=102
 author=NoZygiskShizuku Contributors
 description=Unofficial Shizuku-API compatible root daemon via app_process (no Zygisk, no injection, offline WebUI).

@@ -23,11 +23,13 @@
     --danger-bg: rgba(164, 68, 60, .07);
     --hover-green: rgba(125, 155, 118, .14);
     --log-bg: rgba(125, 155, 118, .11);
+    --input-bg: rgba(252, 250, 244, .82);
     --shadow: 0 8px 24px rgba(44, 44, 38, .06);
     --switch-track: rgba(96, 92, 74, .22);
     --switch-thumb: #f7f5ee;
     --badge-ok-bg: rgba(46, 92, 62, .12);
     --badge-off-bg: rgba(96, 92, 74, .10);
+    --badge-req-bg: rgba(164, 68, 60, .09);
     --font-serif: Georgia, "Songti SC", "Noto Serif SC", serif;
     --font-sans: ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
     --font-mono: ui-monospace, Menlo, Consolas, monospace;
@@ -52,11 +54,13 @@
       --danger-bg: rgba(212, 123, 115, .10);
       --hover-green: rgba(157, 191, 159, .14);
       --log-bg: rgba(157, 191, 159, .08);
+      --input-bg: rgba(23, 26, 22, .72);
       --shadow: 0 8px 24px rgba(0, 0, 0, .28);
       --switch-track: rgba(233, 231, 220, .18);
       --switch-thumb: #171a16;
       --badge-ok-bg: rgba(157, 191, 159, .18);
       --badge-off-bg: rgba(233, 231, 220, .09);
+      --badge-req-bg: rgba(212, 123, 115, .14);
     }
   }
 
@@ -171,6 +175,13 @@
     flex-wrap: wrap;
   }
 
+  .panel-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
   .panel-title {
     margin: 0;
     font-family: var(--font-serif);
@@ -183,19 +194,32 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 9px;
-    font-size: 12px;
+    padding: 2px 7px;
+    font-size: 11px;
     font-family: var(--font-mono);
     border: 1px solid var(--border-strong);
     background: var(--badge-off-bg);
     color: var(--muted);
     white-space: nowrap;
+    line-height: 1.4;
   }
 
   .badge.ok {
     background: var(--badge-ok-bg);
     color: var(--primary);
     border-color: var(--primary);
+  }
+
+  .badge.sys {
+    background: var(--badge-off-bg);
+    color: var(--muted);
+    border-color: var(--border-strong);
+  }
+
+  .badge.req {
+    background: var(--badge-req-bg);
+    color: var(--danger);
+    border-color: var(--danger);
   }
 
   .badge.danger {
@@ -302,72 +326,143 @@
     cursor: not-allowed;
   }
 
-  .subsection-label {
-    font-size: 12px;
+  /* Search & Filter Bar */
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  input.search-input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    outline: none;
+  }
+
+  input.search-input::placeholder {
     color: var(--muted);
-    margin: 0 0 8px 0;
-    letter-spacing: 0.03em;
   }
 
-  .subsection + .subsection {
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--border);
+  input.search-input:focus {
+    border-color: var(--primary);
   }
 
-  .item-list {
+  .filter-row {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
   }
 
-  .item {
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .tab-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 40px;
+    padding: 0 12px;
+    font-family: var(--font-sans);
+    font-size: 12px;
     border: 1px solid var(--border);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: rgba(125, 155, 118, .03);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    flex: 0 0 auto;
   }
 
-  .item-top {
+  .tab-btn.mono {
+    font-family: var(--font-mono);
+  }
+
+  .tab-btn.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--badge-ok-bg);
+    font-weight: 600;
+  }
+
+  .list-meta {
     display: flex;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+
+  /* Full App List */
+  .app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .app-row {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+    background: rgba(125, 155, 118, .03);
+    content-visibility: auto;
+    contain-intrinsic-size: 68px;
   }
 
-  .item-info {
+  .app-row.allowed {
+    border-color: var(--primary);
+    background: var(--badge-ok-bg);
+  }
+
+  .app-info {
     min-width: 0;
     flex: 1 1 auto;
   }
 
-  .item-pkg {
-    font-family: var(--font-mono);
-    font-size: 13px;
+  .app-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .app-label {
+    font-size: 14px;
     font-weight: 600;
     color: var(--text);
     overflow-wrap: anywhere;
-    word-break: break-all;
+    word-break: break-word;
   }
 
-  .item-meta {
+  .app-meta {
     margin-top: 3px;
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--muted);
     overflow-wrap: anywhere;
-  }
-
-  .item-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    word-break: break-all;
   }
 
   .empty {
-    padding: 12px;
+    padding: 16px 12px;
     border: 1px dashed var(--border);
     color: var(--muted);
     font-size: 13px;
@@ -379,10 +474,12 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 40px;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 52px;
     cursor: pointer;
     user-select: none;
+    flex: 0 0 auto;
   }
 
   .rect-switch input {
@@ -423,32 +520,8 @@
     border-color: var(--primary-hover);
   }
 
-  .tab-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-    align-items: center;
-  }
-
-  .tab-btn {
-    appearance: none;
-    -webkit-appearance: none;
-    min-height: 40px;
-    padding: 0 12px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .tab-btn.active {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: var(--badge-ok-bg);
-    font-weight: 600;
+  .rect-switch input:disabled + .rect-track {
+    opacity: 0.45;
   }
 
   .log-box {
@@ -529,29 +602,40 @@
       <button type="button" class="btn" id="btnRestart">重启</button>
       <button type="button" class="btn danger" id="btnStop">停止</button>
       <button type="button" class="btn" id="btnResend">重推 Binder</button>
-      <button type="button" class="btn" id="btnRefresh">刷新</button>
+      <button type="button" class="btn" id="btnRefresh">刷新状态</button>
     </div>
   </section>
 
-  <!-- 2. Authorization Panel -->
-  <section class="panel" aria-label="授权管理">
+  <!-- 2. Full App List Authorization Panel -->
+  <section class="panel" aria-label="应用授权">
     <div class="panel-head">
-      <h2 class="panel-title">请求批准与授权名单</h2>
-      <span id="authSummary" class="badge">默认拒绝</span>
-    </div>
-
-    <div class="subsection">
-      <p class="subsection-label">待批准请求（客户端主动 requestPermission 后出现）</p>
-      <div id="pendingList" class="item-list">
-        <div class="empty">暂无待批准请求</div>
+      <h2 class="panel-title">应用授权</h2>
+      <div class="panel-head-right">
+        <span id="authSummary" class="badge">共 0 · 已授权 0</span>
+        <button type="button" class="btn small" id="btnRefreshApps">刷新列表</button>
       </div>
     </div>
 
-    <div class="subsection">
-      <p class="subsection-label">已记录应用（开关切换授权，保存至 config/grants.conf）</p>
-      <div id="grantList" class="item-list">
-        <div class="empty">暂无授权记录</div>
-      </div>
+    <div class="search-row">
+      <input type="search" id="appSearch" class="search-input"
+             placeholder="按应用名、包名或 UID 搜索..."
+             autocomplete="off" spellcheck="false">
+      <button type="button" class="btn small" id="btnClearSearch" disabled>清空</button>
+    </div>
+
+    <div class="filter-row" role="tablist" aria-label="筛选条件">
+      <button type="button" class="tab-btn active" id="fltAll" data-filter="all">全部 (0)</button>
+      <button type="button" class="tab-btn" id="fltShizuku" data-filter="shizuku">Shizuku 客户端 (0)</button>
+      <button type="button" class="tab-btn" id="fltAllowed" data-filter="allowed">已授权 (0)</button>
+    </div>
+
+    <div class="list-meta">
+      <span id="appsMeta">默认拒绝未授权应用 · 拨开即批准（支持未运行预授权），拨关即撤销</span>
+      <span id="appsUpdatedAt">列表更新时间: --</span>
+    </div>
+
+    <div id="appList" class="app-list">
+      <div class="empty">正在读取已安装应用列表...</div>
     </div>
   </section>
 
@@ -563,8 +647,8 @@
     </div>
 
     <div class="tab-row">
-      <button type="button" class="tab-btn active" id="tabDaemon">daemon.log</button>
-      <button type="button" class="tab-btn" id="tabUserService">userservice.log</button>
+      <button type="button" class="tab-btn mono active" id="tabDaemon">daemon.log</button>
+      <button type="button" class="tab-btn mono" id="tabUserService">userservice.log</button>
       <button type="button" class="btn small" id="btnWrap">换行: 关</button>
       <button type="button" class="btn small" id="btnRefreshLogs">刷新日志</button>
       <button type="button" class="btn small danger" id="btnClearLogs">清空日志</button>
@@ -585,10 +669,23 @@
 
   var MOD_CTRL = "/data/adb/modules/no_zygisk_shizuku/control.sh";
   var activeLogTab = "daemon";
+  var activeFilter = "all";
+  var searchQuery = "";
+  var searchTimer = null;
   var logWrap = false;
   var cbSeq = 0;
   var busy = false;
+  var appsBusy = false;
+  var appsFetching = false;
   var timerId = null;
+
+  // Decoupled in-memory app list & live state maps
+  var allApps = [];
+  var lastAppsUpdatedAt = 0;
+  var lastOverlayDigest = "";
+  var lastGrantMap = Object.create(null);
+  var lastReqMap = Object.create(null);
+  var lastAttachedMap = Object.create(null);
 
   var el = {
     envNotice: document.getElementById("envNotice"),
@@ -599,8 +696,15 @@
     stCounts: document.getElementById("stCounts"),
     stCtx: document.getElementById("stCtx"),
     authSummary: document.getElementById("authSummary"),
-    pendingList: document.getElementById("pendingList"),
-    grantList: document.getElementById("grantList"),
+    btnRefreshApps: document.getElementById("btnRefreshApps"),
+    appSearch: document.getElementById("appSearch"),
+    btnClearSearch: document.getElementById("btnClearSearch"),
+    fltAll: document.getElementById("fltAll"),
+    fltShizuku: document.getElementById("fltShizuku"),
+    fltAllowed: document.getElementById("fltAllowed"),
+    appsMeta: document.getElementById("appsMeta"),
+    appsUpdatedAt: document.getElementById("appsUpdatedAt"),
+    appList: document.getElementById("appList"),
     logSourceBadge: document.getElementById("logSourceBadge"),
     logOutput: document.getElementById("logOutput"),
     btnStart: document.getElementById("btnStart"),
@@ -703,6 +807,200 @@
     }
   }
 
+  function appKey(uid, pkg) {
+    return String(uid) + ":" + String(pkg);
+  }
+
+  function sortApps(list) {
+    list.sort(function (a, b) {
+      if (a.allowed !== b.allowed) return a.allowed ? -1 : 1;
+      if (a.shizuku !== b.shizuku) return a.shizuku ? -1 : 1;
+      var la = (a.label || a.packageName).toLowerCase();
+      var lb = (b.label || b.packageName).toLowerCase();
+      if (la !== lb) {
+        try {
+          var cmp = la.localeCompare(lb);
+          if (cmp !== 0) return cmp;
+        } catch (e) {
+          return la < lb ? -1 : 1;
+        }
+      }
+      if (a.packageName !== b.packageName) return a.packageName < b.packageName ? -1 : 1;
+      return a.uid - b.uid;
+    });
+  }
+
+  function normalizeAppsPayload(payload) {
+    var raw = (payload && Array.isArray(payload.apps)) ? payload.apps : [];
+    var out = new Array(raw.length);
+    for (var i = 0; i < raw.length; i++) {
+      var a = raw[i];
+      var pkg = String(a.packageName || "");
+      var uid = Number(a.uid) || 0;
+      var label = (a.label && String(a.label).trim()) ? String(a.label).trim() : pkg;
+      var k = appKey(uid, pkg);
+      var allowed = (k in lastGrantMap) ? Boolean(lastGrantMap[k]) : Boolean(a.allowed);
+      var requestedAt = (k in lastReqMap) ? lastReqMap[k] : (Number(a.requestedAt) || 0);
+      var attached = (k in lastAttachedMap) ? Boolean(lastAttachedMap[k]) : Boolean(a.attached);
+      out[i] = {
+        uid: uid,
+        userId: Number(a.userId) || 0,
+        packageName: pkg,
+        label: label,
+        system: Boolean(a.system),
+        shizuku: Boolean(a.shizuku),
+        allowed: allowed,
+        requestedAt: requestedAt,
+        attached: attached,
+        _key: k,
+        _q: (label + " " + pkg + " " + String(uid)).toLowerCase()
+      };
+    }
+    sortApps(out);
+    allApps = out;
+    lastAppsUpdatedAt = (payload && Number(payload.updatedAt)) ? Number(payload.updatedAt) : 0;
+    el.appsUpdatedAt.textContent = "列表更新: " + formatTime(lastAppsUpdatedAt);
+  }
+
+  function buildOverlayFromState(state) {
+    var grantMap = Object.create(null);
+    var reqMap = Object.create(null);
+    var attMap = Object.create(null);
+
+    var grants = (state && Array.isArray(state.grants)) ? state.grants : [];
+    var gParts = [];
+    for (var i = 0; i < grants.length; i++) {
+      var g = grants[i];
+      var gk = appKey(g.uid, g.packageName);
+      var allow = g.status === "allow";
+      grantMap[gk] = allow;
+      if (allow) gParts.push(gk + "=1");
+    }
+    gParts.sort();
+
+    var reqs = (state && Array.isArray(state.requestedApps)) ? state.requestedApps : [];
+    var rParts = [];
+    for (var j = 0; j < reqs.length; j++) {
+      var r = reqs[j];
+      var rk = appKey(r.uid, r.packageName);
+      var ts = Number(r.requestedAt) || 0;
+      reqMap[rk] = ts;
+      if (ts > 0) rParts.push(rk + "@" + ts);
+    }
+    rParts.sort();
+
+    var clients = (state && Array.isArray(state.attachedClients)) ? state.attachedClients : [];
+    var aParts = [];
+    for (var k = 0; k < clients.length; k++) {
+      var c = clients[k];
+      var ck = appKey(c.uid, c.packageName);
+      attMap[ck] = true;
+      aParts.push(ck);
+    }
+    aParts.sort();
+
+    lastGrantMap = grantMap;
+    lastReqMap = reqMap;
+    lastAttachedMap = attMap;
+
+    var digest = gParts.join(",") + "|" + rParts.join(",") + "|" + aParts.join(",");
+    var changed = (digest !== lastOverlayDigest);
+    lastOverlayDigest = digest;
+
+    var anyAppMutated = false;
+    for (var m = 0; m < allApps.length; m++) {
+      var item = allApps[m];
+      var nextAllow = Boolean(grantMap[item._key]);
+      var nextReq = reqMap[item._key] || 0;
+      var nextAtt = Boolean(attMap[item._key]);
+      if (item.allowed !== nextAllow || item.requestedAt !== nextReq || item.attached !== nextAtt) {
+        item.allowed = nextAllow;
+        item.requestedAt = nextReq;
+        item.attached = nextAtt;
+        anyAppMutated = true;
+      }
+    }
+    if (changed || anyAppMutated) {
+      sortApps(allApps);
+      return true;
+    }
+    return false;
+  }
+
+  function updateCounts() {
+    var total = allApps.length;
+    var shiz = 0;
+    var allowed = 0;
+    for (var i = 0; i < total; i++) {
+      if (allApps[i].shizuku) shiz++;
+      if (allApps[i].allowed) allowed++;
+    }
+    el.authSummary.textContent = "共 " + total + " · Shizuku " + shiz + " · 已授权 " + allowed;
+    el.authSummary.className = allowed > 0 ? "badge ok" : "badge";
+    el.fltAll.textContent = "全部 (" + total + ")";
+    el.fltShizuku.textContent = "Shizuku 客户端 (" + shiz + ")";
+    el.fltAllowed.textContent = "已授权 (" + allowed + ")";
+  }
+
+  function renderApps() {
+    updateCounts();
+    if (!allApps.length) {
+      el.appList.innerHTML = '<div class="empty">暂无应用列表（请确保守护进程正在运行，或点击「刷新列表」）</div>';
+      el.appsMeta.textContent = "显示 0 / 0";
+      return;
+    }
+
+    var q = searchQuery.trim().toLowerCase();
+    var parts = [];
+    var shown = 0;
+
+    for (var i = 0; i < allApps.length; i++) {
+      var app = allApps[i];
+      if (activeFilter === "shizuku" && !app.shizuku) continue;
+      if (activeFilter === "allowed" && !app.allowed) continue;
+      if (q && app._q.indexOf(q) === -1) continue;
+
+      shown++;
+      var uid = escapeHtml(app.uid);
+      var pkg = escapeHtml(app.packageName);
+      var label = escapeHtml(app.label);
+      var rowCls = app.allowed ? "app-row allowed" : "app-row";
+      var badges = "";
+      if (app.shizuku) badges += '<span class="badge ok">Shizuku</span>';
+      if (app.system) badges += '<span class="badge sys">系统</span>';
+      if (!app.allowed && app.requestedAt > 0) {
+        badges += '<span class="badge req" title="' + escapeHtml(formatTime(app.requestedAt)) + '">曾请求</span>';
+      }
+      var meta = pkg + " · UID " + uid;
+      if (app.userId > 0) meta += " · u" + escapeHtml(app.userId);
+      if (app.attached) meta += " · 已连接";
+      if (!app.allowed && app.requestedAt > 0) meta += " · 请求于 " + escapeHtml(formatTime(app.requestedAt));
+
+      parts.push(
+        '<div class="' + rowCls + '">' +
+          '<div class="app-info">' +
+            '<div class="app-title-line">' +
+              '<span class="app-label">' + label + '</span>' + badges +
+            '</div>' +
+            '<div class="app-meta">' + meta + '</div>' +
+          '</div>' +
+          '<label class="rect-switch" aria-label="授权 ' + label + '">' +
+            '<input type="checkbox" data-toggle-uid="' + uid + '" data-toggle-pkg="' + pkg + '"' +
+              (app.allowed ? ' checked' : '') + '>' +
+            '<span class="rect-track"><span class="rect-thumb"></span></span>' +
+          '</label>' +
+        '</div>'
+      );
+    }
+
+    if (!shown) {
+      el.appList.innerHTML = '<div class="empty">没有匹配当前筛选或搜索条件的应用</div>';
+    } else {
+      el.appList.innerHTML = parts.join("");
+    }
+    el.appsMeta.textContent = "显示 " + shown + " / " + allApps.length + " · 拨开即批准，拨关即撤销";
+  }
+
   function renderState(state) {
     var running = Boolean(state && state.running);
     if (state && state.moduleBlocked) {
@@ -718,7 +1016,7 @@
 
     el.stPid.textContent = running ? String(state.pid || "--") : "--";
     el.stUid.textContent = (state && typeof state.uid === "number") ? String(state.uid) : "--";
-    var verStr = (state && state.versionName ? state.versionName : "v0.1.1-mvp") +
+    var verStr = (state && state.versionName ? state.versionName : "v0.1.2-mvp") +
       " / v" + (state && state.apiVersion ? state.apiVersion : 13) +
       "." + (state && typeof state.patchVersion === "number" ? state.patchVersion : 6);
     el.stVer.textContent = verStr;
@@ -728,79 +1026,16 @@
     el.stCounts.textContent = clients.length + " / " + us.length;
     el.stCtx.textContent = (state && state.secontext) ? state.secontext : "--";
 
-    var pending = (state && Array.isArray(state.pendingRequests)) ? state.pendingRequests : [];
-    var grants = (state && Array.isArray(state.grants)) ? state.grants : [];
-    el.authSummary.textContent = "待审 " + pending.length + " · 记录 " + grants.length;
-    el.authSummary.className = pending.length > 0 ? "badge ok" : "badge";
+    var overlayChanged = buildOverlayFromState(state);
+    if (overlayChanged) {
+      renderApps();
+    }
 
-    renderPending(pending);
-    renderGrants(grants);
-  }
-
-  function renderPending(list) {
-    if (!list.length) {
-      el.pendingList.innerHTML = '<div class="empty">暂无待批准请求</div>';
-      return;
+    var remoteAppsTs = (state && state.appsSummary && Number(state.appsSummary.appsUpdatedAt))
+      ? Number(state.appsSummary.appsUpdatedAt) : 0;
+    if (remoteAppsTs > lastAppsUpdatedAt && !appsFetching && !appsBusy) {
+      loadApps(false);
     }
-    var html = "";
-    for (var i = 0; i < list.length; i++) {
-      var r = list[i];
-      var uid = escapeHtml(r.uid);
-      var pkg = escapeHtml(r.packageName);
-      var meta = "uid=" + uid + " · pid=" + escapeHtml(r.pid) +
-        " · code=" + escapeHtml(r.requestCode) + " · " + formatTime(r.requestedAt);
-      if (Array.isArray(r.packages) && r.packages.length > 1) {
-        meta += " · 同UID包: " + escapeHtml(r.packages.join(", "));
-      }
-      html += '<div class="item">' +
-        '<div class="item-top">' +
-          '<div class="item-info">' +
-            '<div class="item-pkg">' + pkg + '</div>' +
-            '<div class="item-meta">' + meta + '</div>' +
-          '</div>' +
-          '<span class="badge">待批准</span>' +
-        '</div>' +
-        '<div class="item-controls">' +
-          '<button type="button" class="btn primary small" data-action="approve" data-uid="' + uid + '" data-pkg="' + pkg + '">批准</button>' +
-          '<button type="button" class="btn danger small" data-action="deny" data-uid="' + uid + '" data-pkg="' + pkg + '">拒绝</button>' +
-        '</div>' +
-      '</div>';
-    }
-    el.pendingList.innerHTML = html;
-  }
-
-  function renderGrants(list) {
-    if (!list.length) {
-      el.grantList.innerHTML = '<div class="empty">暂无授权记录（默认拒绝所有未授权应用）</div>';
-      return;
-    }
-    var html = "";
-    for (var i = 0; i < list.length; i++) {
-      var g = list[i];
-      var uid = escapeHtml(g.uid);
-      var pkg = escapeHtml(g.packageName);
-      var allowed = g.status === "allow";
-      var badgeCls = allowed ? "badge ok" : "badge danger";
-      var badgeTxt = allowed ? "已授权" : "已拒绝";
-      html += '<div class="item">' +
-        '<div class="item-top">' +
-          '<div class="item-info">' +
-            '<div class="item-pkg">' + pkg + '</div>' +
-            '<div class="item-meta">uid=' + uid + ' · 更新: ' + formatTime(g.updatedAt) + '</div>' +
-          '</div>' +
-          '<span class="' + badgeCls + '">' + badgeTxt + '</span>' +
-        '</div>' +
-        '<div class="item-controls" style="justify-content:space-between;">' +
-          '<label class="rect-switch">' +
-            '<input type="checkbox" data-toggle-uid="' + uid + '" data-toggle-pkg="' + pkg + '"' + (allowed ? ' checked' : '') + '>' +
-            '<span class="rect-track"><span class="rect-thumb"></span></span>' +
-            '<span style="font-size:12px;color:var(--muted);">' + (allowed ? '允许访问' : '已拦截') + '</span>' +
-          '</label>' +
-          '<button type="button" class="btn danger small" data-action="remove-grant" data-uid="' + uid + '" data-pkg="' + pkg + '">移除</button>' +
-        '</div>' +
-      '</div>';
-    }
-    el.grantList.innerHTML = html;
   }
 
   function refreshStatus() {
@@ -808,6 +1043,7 @@
       el.statusBadge.className = "badge danger";
       el.statusBadge.textContent = "无 KSU 环境";
       el.logOutput.textContent = "当前页面未在 KernelSU WebUI 容器内运行（window.ksu 不存在）。\n静态排版预览正常，真机请在 KernelSU 管理器模块页打开 WebUI。";
+      el.appList.innerHTML = '<div class="empty">无 window.ksu 环境，请在 KernelSU 管理器 WebUI 内查看已安装应用列表</div>';
       showNotice("提示：未检测到 window.ksu 接口，当前为静态预览模式；控制按钮需在 KernelSU 管理器 WebUI 内使用。", true);
       return Promise.resolve();
     }
@@ -818,13 +1054,49 @@
       }
       try {
         var parsed = JSON.parse(res.stdout.trim());
-        showNotice("", true);
         renderState(parsed);
       } catch (e) {
         showNotice("状态 JSON 解析失败: " + e.message, false);
       }
     }).catch(function (err) {
       showNotice("状态查询异常: " + err.message, false);
+    });
+  }
+
+  function loadApps(forceRescan) {
+    if (!hasKsu() || appsFetching) return Promise.resolve();
+    appsFetching = true;
+    if (forceRescan) {
+      appsBusy = true;
+      el.btnRefreshApps.disabled = true;
+      el.btnRefreshApps.textContent = "扫描中...";
+      showNotice("正在通知守护进程重新扫描已安装应用...", true);
+    }
+    var sub = forceRescan ? "refresh-apps" : "apps-json";
+    return ksuExec("sh " + MOD_CTRL + " " + sub).then(function (res) {
+      if (res.errno !== 0 && !res.stdout) {
+        showNotice("读取应用列表失败: " + (res.stderr || ("exit " + res.errno)), false);
+        return;
+      }
+      try {
+        var payload = JSON.parse(res.stdout.trim());
+        normalizeAppsPayload(payload);
+        renderApps();
+        if (forceRescan) {
+          showNotice("应用列表已刷新（共 " + allApps.length + " 个包）", true);
+        }
+      } catch (e) {
+        showNotice("应用列表 JSON 解析失败: " + e.message, false);
+      }
+    }).catch(function (err) {
+      showNotice("应用列表读取异常: " + err.message, false);
+    }).then(function () {
+      appsFetching = false;
+      if (forceRescan) {
+        appsBusy = false;
+        el.btnRefreshApps.disabled = false;
+        el.btnRefreshApps.textContent = "刷新列表";
+      }
     });
   }
 
@@ -864,24 +1136,56 @@
     });
   }
 
+  function setFilter(next) {
+    activeFilter = next;
+    el.fltAll.className = next === "all" ? "tab-btn active" : "tab-btn";
+    el.fltShizuku.className = next === "shizuku" ? "tab-btn active" : "tab-btn";
+    el.fltAllowed.className = next === "allowed" ? "tab-btn active" : "tab-btn";
+    renderApps();
+  }
+
   el.btnStart.addEventListener("click", function () { runControl("start", "启动守护进程"); });
   el.btnRestart.addEventListener("click", function () { runControl("restart", "重启守护进程"); });
   el.btnStop.addEventListener("click", function () { runControl("stop", "停止守护进程"); });
   el.btnResend.addEventListener("click", function () { runControl("resend", "重推 Binder"); });
   el.btnRefresh.addEventListener("click", function () { refreshStatus(); refreshLogs(); });
+  el.btnRefreshApps.addEventListener("click", function () { loadApps(true); });
+
+  el.fltAll.addEventListener("click", function () { setFilter("all"); });
+  el.fltShizuku.addEventListener("click", function () { setFilter("shizuku"); });
+  el.fltAllowed.addEventListener("click", function () { setFilter("allowed"); });
+
+  el.appSearch.addEventListener("input", function () {
+    var val = el.appSearch.value || "";
+    el.btnClearSearch.disabled = val.length === 0;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      searchQuery = val;
+      renderApps();
+    }, 60);
+  });
+
+  el.btnClearSearch.addEventListener("click", function () {
+    if (searchTimer) clearTimeout(searchTimer);
+    el.appSearch.value = "";
+    searchQuery = "";
+    el.btnClearSearch.disabled = true;
+    renderApps();
+    el.appSearch.focus();
+  });
 
   el.tabDaemon.addEventListener("click", function () {
     activeLogTab = "daemon";
-    el.tabDaemon.className = "tab-btn active";
-    el.tabUserService.className = "tab-btn";
+    el.tabDaemon.className = "tab-btn mono active";
+    el.tabUserService.className = "tab-btn mono";
     el.logSourceBadge.textContent = "daemon.log";
     refreshLogs();
   });
 
   el.tabUserService.addEventListener("click", function () {
     activeLogTab = "userservice";
-    el.tabDaemon.className = "tab-btn";
-    el.tabUserService.className = "tab-btn active";
+    el.tabDaemon.className = "tab-btn mono";
+    el.tabUserService.className = "tab-btn mono active";
     el.logSourceBadge.textContent = "userservice.log";
     refreshLogs();
   });
@@ -895,22 +1199,6 @@
   el.btnRefreshLogs.addEventListener("click", function () { refreshLogs(); });
   el.btnClearLogs.addEventListener("click", function () { runControl("clear-logs", "清空日志"); });
 
-  document.addEventListener("click", function (ev) {
-    var target = ev.target;
-    if (!target || !target.getAttribute) return;
-    var action = target.getAttribute("data-action");
-    if (!action) return;
-    var uid = target.getAttribute("data-uid");
-    var pkg = target.getAttribute("data-pkg");
-    if (!isValidUid(uid) || !isValidPkg(pkg)) {
-      showNotice("非法 uid 或包名参数", false);
-      return;
-    }
-    if (action === "approve" || action === "deny" || action === "remove-grant") {
-      runControl(action + " " + uid + " " + pkg, action + " " + pkg);
-    }
-  });
-
   document.addEventListener("change", function (ev) {
     var target = ev.target;
     if (!target || !target.getAttribute) return;
@@ -918,15 +1206,68 @@
     var pkg = target.getAttribute("data-toggle-pkg");
     if (!uid || !pkg) return;
     if (!isValidUid(uid) || !isValidPkg(pkg)) {
+      target.checked = !target.checked;
       showNotice("非法 uid 或包名参数", false);
       return;
     }
-    var cmd = target.checked ? "approve" : "revoke";
-    runControl(cmd + " " + uid + " " + pkg, (target.checked ? "授权 " : "撤销 ") + pkg);
+    if (!hasKsu()) {
+      target.checked = !target.checked;
+      showNotice("当前非 KernelSU WebUI 环境，无法修改授权", false);
+      return;
+    }
+
+    var wantAllow = Boolean(target.checked);
+    var cmd = wantAllow ? "approve" : "revoke";
+    var k = appKey(uid, pkg);
+    target.disabled = true;
+
+    // Optimistic in-memory update
+    var prevGrant = lastGrantMap[k];
+    var prevReq = lastReqMap[k];
+    lastGrantMap[k] = wantAllow;
+    if (wantAllow) {
+      delete lastReqMap[k];
+    }
+    for (var i = 0; i < allApps.length; i++) {
+      if (allApps[i]._key === k) {
+        allApps[i].allowed = wantAllow;
+        if (wantAllow) allApps[i].requestedAt = 0;
+        break;
+      }
+    }
+
+    ksuExec("sh " + MOD_CTRL + " " + cmd + " " + uid + " " + pkg).then(function (res) {
+      if (res.errno === 0) {
+        showNotice((wantAllow ? "已授权 " : "已撤销 ") + pkg + " (UID " + uid + ")", true);
+        sortApps(allApps);
+        renderApps();
+      } else {
+        throw new Error((res.stderr || res.stdout || ("exit " + res.errno)).trim());
+      }
+    }).catch(function (err) {
+      // Revert optimistic update on failure
+      target.checked = !wantAllow;
+      if (prevGrant === undefined) delete lastGrantMap[k];
+      else lastGrantMap[k] = prevGrant;
+      if (prevReq !== undefined) lastReqMap[k] = prevReq;
+      for (var j = 0; j < allApps.length; j++) {
+        if (allApps[j]._key === k) {
+          allApps[j].allowed = !wantAllow;
+          if (prevReq !== undefined) allApps[j].requestedAt = prevReq;
+          break;
+        }
+      }
+      renderApps();
+      showNotice("更新授权失败: " + err.message, false);
+    }).then(function () {
+      target.disabled = false;
+      refreshStatus();
+    });
   });
 
   function boot() {
     refreshStatus();
+    loadApps(false);
     refreshLogs();
     if (hasKsu() && !timerId) {
       timerId = setInterval(function () {
